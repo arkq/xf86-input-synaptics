@@ -561,7 +561,7 @@ set_default_parameters(InputInfoPtr pInfo)
     Bool vertTwoFingerScroll, horizTwoFingerScroll;
     int horizResolution = 1;
     int vertResolution = 1;
-    int swipeThreshold;
+    int horizSwipeThreshold, vertSwipeThreshold;
     int width, height, diag, range;
     int horizHyst, vertHyst;
     int middle_button_timeout;
@@ -630,8 +630,11 @@ set_default_parameters(InputInfoPtr pInfo)
     vertTwoFingerScroll = priv->has_double ? TRUE : FALSE;
     horizTwoFingerScroll = FALSE;
 
-    /* Calculate the minimal required swipe distance */
-    swipeThreshold = width * 0.15;
+    /* Calculate the minimal required swipe distance for horizontal and
+     * vertical events. Default is 15 and 25 per cent of the width and
+     * the height respectively. */
+    horizSwipeThreshold = width * 0.15;
+    vertSwipeThreshold = height * 0.25;
 
     /* Use resolution reported by hardware if available */
     if ((priv->resx > 0) && (priv->resy > 0)) {
@@ -730,8 +733,14 @@ set_default_parameters(InputInfoPtr pInfo)
         xf86SetIntOption(opts, "SwipeLeftButton", 0);
     pars->swipe_action[RIGHT_SWIPE] =
         xf86SetIntOption(opts, "SwipeRightButton", 0);
-    pars->swipe_threshold =
-        xf86SetIntOption(opts, "SwipeThreshold", swipeThreshold);
+    pars->swipe_action[UP_SWIPE] =
+        xf86SetIntOption(opts, "SwipeUpButton", 0);
+    pars->swipe_action[DOWN_SWIPE] =
+        xf86SetIntOption(opts, "SwipeDownButton", 0);
+    pars->swipe_threshold_x =
+        xf86SetIntOption(opts, "HorizSwipeThreshold", horizSwipeThreshold);
+    pars->swipe_threshold_y =
+        xf86SetIntOption(opts, "VertSwipeThreshold", vertSwipeThreshold);
     pars->palm_detect = xf86SetBoolOption(opts, "PalmDetect", FALSE);
     pars->palm_min_width = xf86SetIntOption(opts, "PalmMinWidth", palmMinWidth);
     pars->palm_min_z = xf86SetIntOption(opts, "PalmMinZ", palmMinZ);
@@ -2967,17 +2976,30 @@ post_swipe_events(const InputInfoPtr pInfo)
     if (!priv->swipe.threefinger_on || priv->swipe.posted)
         return;
 
+    /* swipes are intrinsically related - one big if stack */
     if (para->swipe_action[LEFT_SWIPE] &&
-        priv->swipe.delta_x < -para->swipe_threshold) {
+        priv->swipe.delta_x < -para->swipe_threshold_x) {
         post_button_click(pInfo, para->swipe_action[LEFT_SWIPE]);
         priv->swipe.posted = TRUE;
         priv->swipe.delta_x = 0;
     }
     else if (para->swipe_action[RIGHT_SWIPE] &&
-        priv->swipe.delta_x > para->swipe_threshold) {
+        priv->swipe.delta_x > para->swipe_threshold_x) {
         post_button_click(pInfo, para->swipe_action[RIGHT_SWIPE]);
         priv->swipe.posted = TRUE;
         priv->swipe.delta_x = 0;
+    }
+    else if (para->swipe_action[UP_SWIPE] &&
+        priv->swipe.delta_y < -para->swipe_threshold_y) {
+        post_button_click(pInfo, para->swipe_action[UP_SWIPE]);
+        priv->swipe.posted = TRUE;
+        priv->swipe.delta_y = 0;
+    }
+    else if (para->swipe_action[DOWN_SWIPE] &&
+        priv->swipe.delta_y > para->swipe_threshold_y) {
+        post_button_click(pInfo, para->swipe_action[DOWN_SWIPE]);
+        priv->swipe.posted = TRUE;
+        priv->swipe.delta_y = 0;
     }
 }
 

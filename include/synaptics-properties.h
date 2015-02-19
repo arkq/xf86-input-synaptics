@@ -105,10 +105,10 @@
 #define SYNAPTICS_PROP_CLICK_ACTION "Synaptics Click Action"
 
 /* 8 bit, up to MAX_SWIPE values (see synaptics.h), 0 disables an
- * element. order: Left, Right */
+ * element. order: Left, Right, Up, Down */
 #define SYNAPTICS_PROP_SWIPE_ACTION "Synaptics Swipe Action"
 
-/* 32 bit */
+/* 32 bit, 2 values: vertical, horizontal */
 #define SYNAPTICS_PROP_SWIPE_THRESHOLD "Synaptics Swipe Threshold"
 
 /* 8 bit (BOOL) */

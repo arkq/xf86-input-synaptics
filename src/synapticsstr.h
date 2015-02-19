@@ -78,6 +78,8 @@ enum ClickFingerEvent {
 enum SwipeEvent {
     LEFT_SWIPE = 0,             /* Swipe to the left, three fingers */
     RIGHT_SWIPE,                /* Swipe to the right, three fingers */
+    UP_SWIPE,                   /* Swipe upward, three fingers */
+    DOWN_SWIPE,                 /* Swipe downward, three fingers */
     MAX_SWIPE
 };
 
@@ -203,7 +205,8 @@ typedef struct _SynapticsParameters {
     int tap_action[MAX_TAP];    /* Button to report on tap events */
     int click_action[MAX_CLICK];        /* Button to report on click with fingers */
     int swipe_action[MAX_SWIPE];        /* Button to report on swipe action */
-    int swipe_threshold;        /* Threshold for swipe event */
+    int swipe_threshold_x;      /* Threshold for horizontal swipe event */
+    int swipe_threshold_y;      /* Threshold for vertical swipe event */
     Bool circular_scrolling;    /* Enable circular scrolling */
     double scroll_dist_circ;    /* Scrolling angle radians */
     int circular_trigger;       /* Trigger area for circular scrolling */

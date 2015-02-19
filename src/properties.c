@@ -320,9 +320,10 @@ InitDeviceProperties(InputInfoPtr pInfo)
     memcpy(values, para->swipe_action, MAX_SWIPE * sizeof(int));
     prop_swipeaction =
         InitAtom(pInfo->dev, SYNAPTICS_PROP_SWIPE_ACTION, 8, MAX_SWIPE, values);
+    values[0] = para->swipe_threshold_x;
+    values[1] = para->swipe_threshold_y;
     prop_swipethreshold =
-        InitAtom(pInfo->dev, SYNAPTICS_PROP_SWIPE_THRESHOLD, 32, 1,
-                 &para->swipe_threshold);
+        InitAtom(pInfo->dev, SYNAPTICS_PROP_SWIPE_THRESHOLD, 32, 2, values);
 
     prop_palm =
         InitAtom(pInfo->dev, SYNAPTICS_PROP_PALM_DETECT, 8, 1,
@@ -713,10 +714,14 @@ SetProperty(DeviceIntPtr dev, Atom property, XIPropertyValuePtr prop,
             para->swipe_action[i] = action[i];
     }
     else if (property == prop_swipethreshold) {
-        if (prop->size != 1 || prop->format != 32 || prop->type != XA_INTEGER)
+        INT32 *swipe_thresholds;
+
+        if (prop->size != 2 || prop->format != 32 || prop->type != XA_INTEGER)
             return BadMatch;
 
-        para->swipe_threshold = *(INT32 *) prop->data;
+        swipe_thresholds = (INT32 *) prop->data;
+        para->swipe_threshold_x = swipe_thresholds[0];
+        para->swipe_threshold_y = swipe_thresholds[1];
     }
     else if (property == prop_palm) {
         if (prop->size != 1 || prop->format != 8 || prop->type != XA_INTEGER)
